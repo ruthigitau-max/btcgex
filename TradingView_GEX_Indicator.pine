@@ -1,0 +1,64 @@
+//@version=6
+indicator("BTC GEX Matrix + Regime-Switching", overlay=true, max_labels_count=50)
+
+// 1. INPUTS (GEX LEVELS)
+grp_gex = "Option GEX Levels (Manual Sync)"
+call_wall  = input.price(defval=100000.0, title="🔴 Call Wall", group=grp_gex)
+put_wall   = input.price(defval=60000.0,  title="🟢 Put Wall", group=grp_gex)
+zero_gamma = input.price(defval=70000.0,  title="🟡 Gamma Flip", group=grp_gex)
+
+grp_regime = "Regime-Switching Settings (Research Based)"
+vix_source = input.symbol("TVC:VIX", title="Uncertainty Proxy (VIX)", group=grp_regime)
+vix_lookback = input.int(20, title="Regime Lookback (SMA)", group=grp_regime)
+show_regime_bg = input.bool(true, title="Color Background by Regime?", group=grp_regime)
+
+// 2. REGIME DETECTION LOGIC
+// Fetch Global Uncertainty (VIX)
+vix_close = request.security(vix_source, timeframe.period, close)
+vix_ma    = ta.sma(vix_close, vix_lookback)
+is_crisis_regime = vix_close > vix_ma
+
+// Define Regime Color
+regime_color = is_crisis_regime ? color.new(color.red, 95) : color.new(color.blue, 95)
+bgcolor(show_regime_bg ? regime_color : na)
+
+// 3. PLOTTING GEX LEVELS
+plot(call_wall > 0 ? call_wall : na, "Call Wall", color=color.new(color.red, 20), linewidth=3)
+plot(put_wall > 0 ? put_wall : na, "Put Wall", color=color.new(color.green, 20), linewidth=3)
+plot(zero_gamma > 0 ? zero_gamma : na, "Gamma Flip", color=color.new(color.yellow, 20), linewidth=2, style=plot.style_cross)
+
+// 4. DYNAMIC LABELS (PRE-DECLARATION TO FIX ERRORS)
+// We declare these variables at the GLOBAL level first
+var label info_label = na
+var label l_call = na
+var label l_put  = na
+var label l_zero = na
+
+// Everything inside 'if barstate.islast' must be indented by 4 spaces
+if barstate.islast
+    // Delete the previous labels so they don't stack up
+    label.delete(info_label)
+    label.delete(l_call)
+    label.delete(l_put)
+    label.delete(l_zero)
+
+    // Define strings for the label
+    string regime_name = is_crisis_regime ? "CRISIS (High Uncertainty)" : "STABLE (Low Uncertainty)"
+    string trade_advice = is_crisis_regime ? "⚠️ WARNING: Walls may break. Use Trend Following." : "✅ Walls likely to hold. Range trading active."
+    
+    // Create the Main Info Label (using := for assignment)
+    info_label := label.new(x=bar_index + 5, y=close, text="MARKET REGIME: " + regime_name + "\n" + trade_advice, style=label.style_label_left, size=size.large, textcolor=is_crisis_regime ? color.red : color.blue, color=color.new(color.gray, 90))
+
+    // Create the Level Labels (using := for assignment)
+    l_call := label.new(x=bar_index + 2, y=call_wall, text="Call Wall", color=color.new(color.red, 80), textcolor=color.red, style=label.style_label_left)
+    l_put  := label.new(x=bar_index + 2, y=put_wall, text="Put Wall", color=color.new(color.green, 80), textcolor=color.green, style=label.style_label_left)
+    l_zero := label.new(x=bar_index + 2, y=zero_gamma, text="Gamma Flip", color=color.new(color.yellow, 80), textcolor=color.yellow, style=label.style_label_left)
+
+// 5. REGIME-AWARE SIGNALS
+// Buy Signal: Hitting the Put Wall ONLY during a Stable regime
+buy_signal = ta.crossunder(low, put_wall) and not is_crisis_regime
+plotshape(buy_signal, "Stable Support Buy", shape.labelup, location.belowbar, color=color.green, text="STABLE BUY", textcolor=color.white)
+
+// Warning Signal: Hitting the Put Wall during a Crisis regime (Contagion Risk)
+breakout_risk = ta.crossunder(low, put_wall) and is_crisis_regime
+plotshape(breakout_risk, "Crisis Breakout Risk", shape.xcross, location.belowbar, color=color.red, text="RISK: BREAKOUT", textcolor=color.white)

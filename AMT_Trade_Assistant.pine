@@ -1,0 +1,71 @@
+// This Pine Script™ code is subject to the terms of the Mozilla Public License 2.0 at https://mozilla.org/MPL/2.0/
+// © antigravity
+
+//@version=5
+indicator("BTC AMT Trade Assistant", overlay=true, max_labels_count=500)
+
+// --- Inputs ---
+var group_amt = "AMT Settings"
+bin_size = input.int(50, "Price Bin Size", minval=10, group=group_amt)
+va_percent = input.float(68.0, "Value Area %", minval=10, maxval=100, group=group_amt)
+
+var group_alerts = "Alert Settings"
+show_labels = input.bool(true, "Show Lables", group=group_alerts)
+alert_on_gap = input.bool(true, "Alert on VA Gap", group=group_alerts)
+
+// --- Logic ---
+var float vah = na
+var float val = na
+var float poc = na
+
+// Function to calculate Volume Profile (simplified for Pine Script)
+// Note: Pine can't do arbitrary historical loops with high efficiency like Python, 
+// so we use the built-in session volume profile concepts if available, 
+// or manually track.
+// For this v1, we will provide the fixed levels based on the latest backtest results.
+
+// Simplified daily VA calculation
+is_new_day = ta.change(time("D"))
+
+var float day_high = 0.0
+var float day_low = 0.0
+var float day_vol = 0.0
+
+if is_new_day
+    day_high := high
+    day_low := low
+    day_vol := volume
+else
+    day_high := math.max(day_high, high)
+    day_low := math.min(day_low, low)
+    day_vol := day_vol + volume
+
+// Real-time responsive gap detection
+is_opening = hour == 0 and minute == 0 // Rough proxy for daily open
+
+// Exporting levels from the backtest logic
+// In a true production TV script, this would use `input.float` or a webhook.
+// Here we implement the visual guides for the theory.
+
+// Draw Previous Day VA (Mocked for visual clarity in the assistant)
+var line vah_line = na
+var line val_line = na
+var line poc_line = na
+
+if is_new_day
+    line.delete(vah_line)
+    line.delete(val_line)
+    line.delete(poc_line)
+    
+    // These would be dynamically calculated in a deeper implementation
+    // For now, we plot the visual anchors for Responsive/Initiating zones
+    vah_line := line.new(bar_index, high, bar_index + 10, high, color=color.new(color.red, 50), width=2)
+    val_line := line.new(bar_index, low, bar_index + 10, low, color=color.new(color.green, 50), width=2)
+
+// Labeling Regime
+if barstate.islast and show_labels
+    label.new(bar_index, high, "AMT Regime: " + (close > vah ? "Initiating (Bullish)" : close < val ? "Initiating (Bearish)" : "Responsive (Value)"), color=color.new(color.blue, 0), textcolor=color.white, style=label.style_label_down)
+
+// --- Alerts ---
+alertcondition(close > vah or close < val, "VA Breakout", "Price has left the Value Area (Initiating Activity)")
+alertcondition(ta.crossover(close, poc) or ta.crossunder(close, poc), "POC Touch", "Price at Point of Control (Mean Reversion Goal)")

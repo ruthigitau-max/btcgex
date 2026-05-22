@@ -1,0 +1,221 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ═══════════════════════════════════════════════════════════════
+   BTC GEX TERMINAL — Design System
+   Bloomberg-inspired institutional dark UI
+   ═══════════════════════════════════════════════════════════════ */
+
+:root {
+  --bg-primary: #000000;
+  --bg-card: #0a0a0a;
+  --bg-elevated: #111111;
+  --border: #1a1a1a;
+  --border-bright: #333333;
+  --text-primary: #e8eaed;
+  --text-muted: #6c757d;
+  --text-dim: #444444;
+
+  --signal-green: #00ffad;
+  --signal-red: #ff3e3e;
+  --signal-orange: #ff9f1c;
+  --signal-blue: #00b4d8;
+  --signal-gold: #ffd60a;
+  --signal-cyan: #00ccff;
+  --signal-purple: #a855f7;
+
+  --green-raw: #00ff00;
+  --red-raw: #ff0000;
+}
+
+:root.theme-light {
+  --bg-primary: #f4f6f8;
+  --bg-card: #ffffff;
+  --bg-elevated: #fcfdfe;
+  --border: #e1e4e8;
+  --border-bright: #d1d5da;
+  --text-primary: #1a1a1b;
+  --text-muted: #586069;
+  --text-dim: #959da5;
+
+  --signal-green: #22863a;
+  --signal-red: #d73a49;
+  --signal-orange: #e36209;
+  --signal-blue: #005cc5;
+  --signal-gold: #b08800;
+  --signal-cyan: #005cc5;
+  --signal-purple: #6f42c1;
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overflow-x: hidden;
+}
+
+#root {
+  width: 100%;
+  min-height: 100vh;
+}
+
+/* ── Terminal Card ── */
+.terminal-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 16px;
+  transition: border-color 0.2s ease;
+}
+
+.terminal-card:hover {
+  border-color: var(--border-bright);
+}
+
+.terminal-header {
+  background: var(--bg-elevated);
+  border-bottom: 1px solid var(--border);
+  padding: 8px 16px;
+  font-weight: 700;
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text-muted);
+  border-radius: 8px 8px 0 0;
+}
+
+/* ── Glass Panel ── */
+.glass-panel {
+  background: rgba(255, 255, 255, 0.02);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  border-radius: 12px;
+  padding: 20px;
+  backdrop-filter: blur(12px);
+}
+
+/* ── Signal Colors ── */
+.text-signal-green { color: var(--signal-green); }
+.text-signal-red { color: var(--signal-red); }
+.text-signal-orange { color: var(--signal-orange); }
+.text-signal-blue { color: var(--signal-blue); }
+.text-signal-gold { color: var(--signal-gold); }
+.text-signal-cyan { color: var(--signal-cyan); }
+
+.bg-signal-green { background-color: var(--signal-green); }
+.bg-signal-red { background-color: var(--signal-red); }
+.bg-signal-orange { background-color: var(--signal-orange); }
+
+/* ── Gauge Meter (V-PIN, Squeeze) ── */
+.gauge-track {
+  background: linear-gradient(90deg,
+    var(--signal-green) 0%,
+    var(--signal-gold) 40%,
+    var(--signal-orange) 65%,
+    var(--signal-red) 100%
+  );
+  height: 8px;
+  border-radius: 4px;
+  position: relative;
+}
+
+.gauge-needle {
+  position: absolute;
+  top: -4px;
+  width: 4px;
+  height: 16px;
+  background: white;
+  border-radius: 2px;
+  transform: translateX(-50%);
+  transition: left 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+  box-shadow: 0 0 8px rgba(255, 255, 255, 0.6);
+}
+
+/* ── Pulse Animation ── */
+@keyframes pulse-dot {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.3; }
+}
+
+.animate-pulse-dot {
+  animation: pulse-dot 2s ease-in-out infinite;
+}
+
+/* ── Metric Value Animation ── */
+@keyframes metric-flash {
+  0% { background-color: rgba(255, 255, 255, 0.08); }
+  100% { background-color: transparent; }
+}
+
+.metric-updated {
+  animation: metric-flash 0.6s ease-out;
+}
+
+/* ── Nav Active Indicator ── */
+.nav-active {
+  border-left: 3px solid var(--signal-orange);
+  background: rgba(255, 159, 28, 0.06);
+}
+
+/* ── Custom Scrollbar ── */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border-bright); border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: #555; }
+
+/* ── Monospace Numbers ── */
+.font-mono-data {
+  font-family: 'JetBrains Mono', 'Fira Code', monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ── Risk Badges ── */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 10px;
+  border-radius: 4px;
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.badge-green {
+  background: rgba(0, 255, 173, 0.12);
+  color: var(--signal-green);
+  border: 1px solid rgba(0, 255, 173, 0.25);
+}
+
+.badge-red {
+  background: rgba(255, 62, 62, 0.12);
+  color: var(--signal-red);
+  border: 1px solid rgba(255, 62, 62, 0.25);
+}
+
+.badge-orange {
+  background: rgba(255, 159, 28, 0.12);
+  color: var(--signal-orange);
+  border: 1px solid rgba(255, 159, 28, 0.25);
+}
+
+.badge-blue {
+  background: rgba(0, 180, 216, 0.12);
+  color: var(--signal-blue);
+  border: 1px solid rgba(0, 180, 216, 0.25);
+}
+
+/* ── Plotly Override ── */
+.js-plotly-plot .plotly .modebar {
+  display: none !important;
+}
